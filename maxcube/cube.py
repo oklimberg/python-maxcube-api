@@ -143,6 +143,19 @@ class MaxCube(MaxDevice):
             device.min_temperature = data[21] / 2.0
             device.programme = get_programme(data[29:])
 
+            device.temperature_offset = data[22] / 2.0 -3.5
+            device.window_open_temperature = data[23] / 2.0
+            device.window_open_duration = data[24]
+            
+            device.boost_duration = int(self.resolve_boost_duration(data[25:26]))
+            device.boost_value = int(self.resolve_boost_value(data[25:26]))
+            
+            device.decalc_day = int(self.resolve_decalc_day(data[26:27]))
+            device.decalc_time = int(self.resolve_decalc_time(data[26:27]))
+
+            device.valve_max_position = int(data[27]*100/255)
+            device.valve_offset = int(data[28]*100/255)
+
         if device and device.is_wallthermostat():
             device.comfort_temperature = data[18] / 2.0
             device.eco_temperature = data[19] / 2.0
@@ -394,6 +407,23 @@ class MaxCube(MaxDevice):
     def parse_rf_address(cls, address):
         return "".join("{:02X}".format(x) for x in address)
 
+
+    @classmethod
+    def resolve_boost_duration(cls, bits):
+        bits = struct.unpack("B", bytearray(bits))
+        return int((bits[0] & 0b11100000) >> 5)*5
+    @classmethod
+    def resolve_boost_value(cls, bits):
+        bits = struct.unpack("B", bytearray(bits))
+        return int((bits[0] & 0b00011111))*5
+    @classmethod
+    def resolve_decalc_day(cls, bits):
+        bits = struct.unpack("B", bytearray(bits))
+        return int((bits[0] & 0b11100000) >> 5)
+    @classmethod
+    def resolve_decalc_time(cls, bits):
+        bits = struct.unpack("B", bytearray(bits))
+        return int((bits[0] & 0b00011111))
 
 def get_programme(bits):
     n = 26

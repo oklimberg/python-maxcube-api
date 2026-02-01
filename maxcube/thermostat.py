@@ -24,6 +24,15 @@ class MaxThermostat(MaxDevice):
         self.valve_position = None
         self.target_temperature = None
         self.actual_temperature = None
+        self.temperature_offset = None
+        self.window_open_temperature = None
+        self.window_open_duration = None
+        self.boost_duration = None
+        self.boost_value = None
+        self.decalc_day = None
+        self.decalc_time = None
+        self.valve_max_position = None
+        self.valve_offset = None
         self.mode = None
         self.programme: Dict[str, List[Dict[str, int]]] = {}
 
@@ -36,7 +45,16 @@ class MaxThermostat(MaxDevice):
             f"eco={self.eco_temperature}",
             f"comfort={self.comfort_temperature}",
             f"range=[{self.min_temperature},{self.max_temperature}]",
+            f"tempOffset={self.temperature_offset}",
+            f"windowOpen={self.window_open_temperature}",
+            f"windowOpenDuration={self.window_open_duration}",
+            f"boostDuration={self.boost_duration}",
+            f"boostValue={self.boost_value}",
+            f"decalcDay={self.decalc_day}",
+            f"decalcTime={self.decalc_time}",
             f"valve={self.valve_position}",
+            f"valveMaxPos={self.valve_max_position}",
+            f"valveOffset={self.valve_offset}",
         )
 
     def get_programmed_temp_at(self, dt: datetime=datetime.now()):
