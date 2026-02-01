@@ -18,7 +18,7 @@ class Connection(object):
         self.__socket.connect((host, port))
         logger.debug("Connected to %s:%d!" % (host, port))
 
-    def __read_buffered_msg(self) -> Message:
+    def __read_buffered_msg(self) -> Message | None:
         buf = self.__buffer
         pos = buf.find(b"\r\n")
         if pos < 0:
@@ -27,7 +27,7 @@ class Connection(object):
         del buf[0 : pos + 2]
         return Message.decode(result)
 
-    def recv(self, deadline: Deadline) -> Message:
+    def recv(self, deadline: Deadline) -> Message | None:
         msg = self.__read_buffered_msg()
         try:
             while msg is None:
