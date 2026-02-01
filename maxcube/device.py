@@ -41,6 +41,9 @@ class MaxDevice(object):
         self.battery = None
         self.programme = None
 
+    def is_cube(self):
+        return self.type == MAX_CUBE
+
     def is_thermostat(self):
         return self.type in (MAX_THERMOSTAT, MAX_THERMOSTAT_PLUS)
 
