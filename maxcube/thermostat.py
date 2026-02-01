@@ -1,5 +1,5 @@
+from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Dict, List
 
 from maxcube.device import MODE_NAMES, MaxDevice
 
@@ -13,28 +13,26 @@ PROG_DAYS = [
     "sunday",
 ]
 
-
+@dataclass
 class MaxThermostat(MaxDevice):
-    def __init__(self):
-        super(MaxThermostat, self).__init__()
-        self.comfort_temperature = None
-        self.eco_temperature = None
-        self.max_temperature = None
-        self.min_temperature = None
-        self.valve_position = None
-        self.target_temperature = None
-        self.actual_temperature = None
-        self.temperature_offset = None
-        self.window_open_temperature = None
-        self.window_open_duration = None
-        self.boost_duration = None
-        self.boost_value = None
-        self.decalc_day = None
-        self.decalc_time = None
-        self.valve_max_position = None
-        self.valve_offset = None
-        self.mode = None
-        self.programme: Dict[str, List[Dict[str, int]]] = {}
+    comfort_temperature: float | None = None
+    eco_temperature: float | None = None
+    max_temperature: float | None = None
+    min_temperature: float | None = None
+    valve_position: float | None = None
+    target_temperature: float | None = None
+    actual_temperature: float | None = None
+    temperature_offset: float | None = None
+    window_open_temperature: float | None = None
+    window_open_duration: int | None = None
+    boost_duration: int | None = None
+    boost_value: float | None = None
+    decalc_day: int | None = None
+    decalc_time: int | None = None
+    valve_max_position: float | None = None
+    valve_offset: float | None = None
+    mode: int | None = None
+    programme: dict | None = field(default_factory=dict)
 
     def __str__(self):
         return self.describe(

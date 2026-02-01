@@ -1,4 +1,7 @@
+from dataclasses import dataclass
+
+
+@dataclass
 class MaxRoom(object):
-    def __init__(self):
-        self.id = None
-        self.name = None
+    id: int | None = None
+    name: str | None = None

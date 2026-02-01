@@ -1,3 +1,4 @@
+from dataclasses import dataclass
 from typing import Tuple
 
 MAX_CUBE = 0
@@ -30,16 +31,15 @@ MODE_NAMES = {
     MAX_DEVICE_MODE_BOOST: "boost",
 }
 
-
+@dataclass
 class MaxDevice(object):
-    def __init__(self):
-        self.type = None
-        self.rf_address = None
-        self.room_id = None
-        self.name = None
-        self.serial = None
-        self.battery = None
-        self.programme = None
+    type: int | None = None
+    rf_address: str | None = None
+    room_id: int | None = None
+    name: str | None = None
+    serial: str | None = None
+    battery: int | None = None
+    programme: dict[str, list[dict[str, int]]] | None = None
 
     def is_cube(self):
         return self.type == MAX_CUBE

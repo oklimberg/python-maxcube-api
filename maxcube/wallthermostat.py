@@ -1,5 +1,5 @@
+from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Dict, List
 
 from maxcube.device import MODE_NAMES, MaxDevice
 
@@ -13,17 +13,17 @@ PROG_DAYS = [
     "sunday",
 ]
 
+
+@dataclass
 class MaxWallThermostat(MaxDevice):
-    def __init__(self):
-        super(MaxWallThermostat, self).__init__()
-        self.comfort_temperature = None
-        self.eco_temperature = None
-        self.max_temperature = None
-        self.min_temperature = None
-        self.actual_temperature = None
-        self.target_temperature = None
-        self.mode = None
-        self.programme: Dict[str, List[Dict[str, int]]] = {}
+    comfort_temperature: float | None = None
+    eco_temperature: float | None = None
+    max_temperature: float | None = None
+    min_temperature: float | None = None
+    target_temperature: float | None = None
+    actual_temperature: float | None = None
+    mode: int | None = None
+    programme: dict | None = field(default_factory=dict)
         
     def __str__(self):
         return self.describe(

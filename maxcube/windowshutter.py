@@ -1,11 +1,12 @@
+from dataclasses import dataclass
+
 from maxcube.device import MaxDevice
 
 
+@dataclass
 class MaxWindowShutter(MaxDevice):
-    def __init__(self):
-        super(MaxWindowShutter, self).__init__()
-        self.is_open = False
-        self.initialized = None
+    is_open: bool = False
+    initialized: bool | None = None
 
     def __str__(self):
         return self.describe("WINDOW", f"open={self.is_open}")
