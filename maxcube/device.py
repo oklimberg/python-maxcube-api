@@ -1,5 +1,4 @@
 from dataclasses import dataclass
-from typing import Tuple
 
 MAX_CUBE = 0
 MAX_THERMOSTAT = 1
@@ -56,7 +55,7 @@ class MaxDevice(object):
     def is_room(self):
         return False
 
-    def describe(self, kind: str, *args: Tuple[str]):
+    def describe(self, kind: str, *args: str):
         state = "".join("," + s for s in args if s)
         if self.battery == MAX_DEVICE_BATTERY_LOW:
             state = ",LOW_BATT" + state
