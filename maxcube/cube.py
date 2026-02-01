@@ -300,41 +300,68 @@ class MaxCube(MaxDevice):
         return self.set_temperature_mode(thermostat, None, mode)
 
     def set_temperature_mode(self, thermostat, temperature, mode):
-        logger.debug(
-            "Setting temperature %s and mode %s on %s!",
-            temperature,
-            mode,
-            thermostat.rf_address,
-        )
-
-        if not thermostat.is_thermostat() and not thermostat.is_wallthermostat():
-            logger.error("%s is no (wall-)thermostat!", thermostat.rf_address)
+        if not thermostat.is_thermostat() and not thermostat.is_wallthermostat() and not thermostat.is_cube():
+            logger.error("%s is no (wall-)thermostat or cube!", thermostat.rf_address)
             return
 
-        if mode is None:
-            mode = thermostat.mode
-        if temperature is None:
-            temperature = (
-                0
-                if mode == MAX_DEVICE_MODE_AUTOMATIC
-                else thermostat.target_temperature
+        if not thermostat.is_cube():
+            if temperature is None:
+                temperature = (
+                    0
+                    if mode == MAX_DEVICE_MODE_AUTOMATIC
+                    else thermostat.target_temperature
+                )
+
+            rf_address = thermostat.rf_address
+            room = to_hex(thermostat.room_id)
+            target_temperature = int(temperature * 2) + (mode << 6)
+
+            byte_cmd = "000440000000" + rf_address + room + to_hex(target_temperature)
+
+            logger.debug(
+                "Setting temperature %s and mode %s on device %s! Room %s - starting device mode %s (command: %s)",
+                temperature,
+                mode,
+                rf_address,
+                to_hex(thermostat.room_id),
+                thermostat.mode,
+                byte_cmd
             )
 
-        rf_address = thermostat.rf_address
-        room = to_hex(thermostat.room_id)
-        target_temperature = int(temperature * 2) + (mode << 6)
+            if self.__commander.send_radio_msg(byte_cmd):
+                thermostat.mode = mode
+                if temperature > 0:
+                    thermostat.target_temperature = int(temperature * 2) / 2.0
+                elif mode == MAX_DEVICE_MODE_AUTOMATIC:
+                    thermostat.target_temperature = thermostat.get_programmed_temp_at(
+                        self._now()
+                    )
+                return True
+            return False
+        else:
+            if mode is None or temperature is None:
+                logger.error("Can't manage cube command without mode and temp")
+                return
 
-        byte_cmd = "000440000000" + rf_address + room + to_hex(target_temperature)
-        if self.__commander.send_radio_msg(byte_cmd):
-            thermostat.mode = mode
-            if temperature > 0:
-                thermostat.target_temperature = int(temperature * 2) / 2.0
-            elif mode == MAX_DEVICE_MODE_AUTOMATIC:
-                thermostat.target_temperature = thermostat.get_programmed_temp_at(
-                    self._now()
-                )
-            return True
-        return False
+            rf_address = thermostat.rf_address
+            room = to_hex(0)
+            target_temperature = int(temperature * 2) + (mode << 6)
+
+            byte_cmd = "000440000000" + rf_address + room + to_hex(target_temperature)
+
+            logger.debug(
+                "Setting temperature %s and mode %s on device %s! Room 00 - starting device mode %s (command: %s)",
+                temperature,
+                mode,
+                rf_address,
+                thermostat.mode,
+                byte_cmd
+            )
+
+            if self.__commander.send_radio_msg(byte_cmd):
+                thermostat.mode = mode
+                return True
+            return False
 
     def set_programme(self, thermostat, day, metadata):
         # compare with current programme
