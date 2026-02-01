@@ -12,12 +12,12 @@ class Timeout:
 
 
 class Deadline:
-    def __init__(self, timeout: Timeout, *, parent=None):
+    def __init__(self, timeout: Timeout, *, parent: Deadline | None = None):
         if parent is None:
-            self.__deadline = time() + timeout.duration
+            self.__deadline: float = time() + timeout.duration
         else:
-            self.__deadline = min(time() + timeout.duration, parent.__deadline)
-        self.__timeout = timeout
+            self.__deadline: float = min(time() + timeout.duration, parent.__deadline)
+        self.__timeout= timeout
         self.__parent = parent
 
     def name(self) -> str:
