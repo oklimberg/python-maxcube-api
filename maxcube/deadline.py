@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from dataclasses import dataclass
 from math import inf
 from time import time
@@ -32,7 +34,7 @@ class Deadline:
     def is_expired(self) -> bool:
         return self.remaining() <= 0
 
-    def subtimeout(self, timeout: Timeout) -> "Deadline":
+    def subtimeout(self, timeout: Timeout) -> Deadline:
         return Deadline(timeout, parent=self)
 
     def __str__(self) -> str:
