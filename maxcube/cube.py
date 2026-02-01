@@ -127,7 +127,7 @@ class MaxCube(MaxDevice):
                 else:
                     logger.debug("Ignored unsupported message: %s" % (msg))
             except Exception:
-                logger.warn(f"Error processing response message {msg}", exc_info=True)
+                logger.warning(f"Error processing response message {msg}", exc_info=True)
 
     def parse_c_message(self, message) -> None:
         logger.debug("Parsing c_message: " + message)
