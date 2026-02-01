@@ -74,6 +74,10 @@ class Commander(object):
             response = self.__call(request, deadline)
             duty_cycle, status_code, free_slots = response.arg.split(",", 3)
             if status_code == "0":
+                logger.debug(
+                    "Radio message %s was sent [DutyCycle:%s, StatusCode:%s, FreeSlots:%s]"
+                    % (request, duty_cycle, status_code, free_slots)
+                )
                 return True
             logger.debug(
                 "Radio message %s was not send [DutyCycle:%s, StatusCode:%s, FreeSlots:%s]"
