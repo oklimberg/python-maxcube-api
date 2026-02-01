@@ -49,7 +49,7 @@ class MaxCube(MaxDevice):
         host: str,
         port: int = DEFAULT_PORT,
         now: Callable[[], datetime] = datetime.now,
-    ):
+    ) -> None:
         super(MaxCube, self).__init__()
         self.__commander = Commander(host, port)
         self.name = "Cube"
@@ -72,29 +72,29 @@ class MaxCube(MaxDevice):
     def disconnect(self):
         self.__commander.disconnect()
 
-    def __str__(self):
+    def __str__(self) -> str:
         return self.describe("CUBE", f"firmware={self.firmware_version}")
 
-    def log(self):
+    def log(self) -> None:
         logger.info(str(self))
         for room in self.rooms:
             logger.info(f" * ROOM {room.name}")
             for device in self.devices_by_room(room):
                 logger.info(" --- " + str(device))
 
-    def update(self):
+    def update(self) -> None:
         self.__parse_responses(self.__commander.update())
 
-    def get_devices(self):
+    def get_devices(self) -> list[MaxDevice]:
         return self.devices
 
-    def device_by_rf(self, rf):
+    def device_by_rf(self, rf) -> MaxDevice | None:
         for device in self.devices:
             if device.rf_address == rf:
                 return device
         return None
 
-    def devices_by_room(self, room):
+    def devices_by_room(self, room) ->list[MaxDevice]:
         rooms = []
 
         for device in self.devices:
@@ -103,16 +103,16 @@ class MaxCube(MaxDevice):
 
         return rooms
 
-    def get_rooms(self):
+    def get_rooms(self) -> list[MaxRoom]:
         return self.rooms
 
-    def room_by_id(self, id):
+    def room_by_id(self, id) -> MaxRoom | None:
         for room in self.rooms:
             if room.id == id:
                 return room
         return None
 
-    def __parse_responses(self, messages):
+    def __parse_responses(self, messages) -> None:
         for msg in messages:
             try:
                 cmd = msg.cmd
@@ -129,7 +129,7 @@ class MaxCube(MaxDevice):
             except Exception:
                 logger.warn(f"Error processing response message {msg}", exc_info=True)
 
-    def parse_c_message(self, message):
+    def parse_c_message(self, message) -> None:
         logger.debug("Parsing c_message: " + message)
         params = message.split(",")
         device_rf_address = params[0].upper()
@@ -169,14 +169,14 @@ class MaxCube(MaxDevice):
             # After:  [17][12][162][178][4][1][20][15]KEQ0839778
             device.initialized = data[5]
 
-    def parse_h_message(self, message):
+    def parse_h_message(self, message) -> None:
         logger.debug("Parsing h_message: " + message)
         tokens = message.split(",")
         self.serial = tokens[0]
         self.rf_address = tokens[1]
         self.firmware_version = (tokens[2][0:2]) + "." + (tokens[2][2:4])
 
-    def parse_m_message(self, message):
+    def parse_m_message(self, message) -> None:
         logger.debug("Parsing m_message: " + message)
         data = bytearray(base64.b64decode(message.split(",")[2]))
         num_rooms = data[2]
@@ -236,7 +236,7 @@ class MaxCube(MaxDevice):
 
             pos += 1 + 3 + 10 + device_name_length + 2
 
-    def parse_l_message(self, message):
+    def parse_l_message(self, message) -> None:
         logger.debug("Parsing l_message: " + message)
         data = bytearray(base64.b64decode(message))
         pos = 0
@@ -293,13 +293,13 @@ class MaxCube(MaxDevice):
             # Advance our pointer to the next submessage
             pos += length + 1
 
-    def set_target_temperature(self, thermostat, temperature):
+    def set_target_temperature(self, thermostat, temperature) -> bool:
         return self.set_temperature_mode(thermostat, temperature, None)
 
-    def set_mode(self, thermostat, mode):
+    def set_mode(self, thermostat, mode) -> bool:
         return self.set_temperature_mode(thermostat, None, mode)
 
-    def set_temperature_mode(self, thermostat, temperature, mode):
+    def set_temperature_mode(self, thermostat, temperature, mode) -> bool:
         if not thermostat.is_thermostat() and not thermostat.is_wallthermostat() and not thermostat.is_cube():
             logger.error("%s is no (wall-)thermostat or cube!", thermostat.rf_address)
             return
@@ -363,7 +363,7 @@ class MaxCube(MaxDevice):
                 return True
             return False
 
-    def set_programme(self, thermostat, day, metadata):
+    def set_programme(self, thermostat, day, metadata) -> bool:
         # compare with current programme
         if thermostat.programme[day] == metadata:
             logger.debug("Skipping setting unchanged programme for " + day)
@@ -389,13 +389,13 @@ class MaxCube(MaxDevice):
                 command += temp_and_time(heat, time)
         return self.__commander.send_radio_msg(command)
 
-    def devices_as_json(self):
+    def devices_as_json(self) -> str:
         devices = []
         for device in self.devices:
             devices.append(device.to_dict())
         return json.dumps(devices, indent=2)
 
-    def set_programmes_from_config(self, config_file):
+    def set_programmes_from_config(self, config_file) -> None:
         config = json.load(config_file)
         for device_config in config:
             device = self.device_by_rf(device_config["rf_address"])
@@ -407,52 +407,51 @@ class MaxCube(MaxDevice):
                 self.set_programme(device, day, metadata)
 
     @classmethod
-    def resolve_device_mode(cls, bits):
+    def resolve_device_mode(cls, bits) -> int:
         return bits & 3
 
     @classmethod
-    def resolve_device_panel_locked(cls, bits):
+    def resolve_device_panel_locked(cls, bits) -> int:
         return 1 if bits & 0b00100000 else 0
 
     @classmethod
-    def resolve_device_link_error(cls, bits):
+    def resolve_device_link_error(cls, bits) -> int:
         return 1 if bits & 0b01000000 else 0
 
     @classmethod
-    def resolve_device_battery(cls, bits):
+    def resolve_device_battery(cls, bits) -> int:
         return bits >> 7
 
     @classmethod
-    def resolve_device_initialized(cls, bits):
+    def resolve_device_initialized(cls, bits) -> int:
         return 1 if bits & 0b00000010 else 0
 
     @classmethod
-    def resolve_device_error(cls, bits):
+    def resolve_device_error(cls, bits) -> int:
         return 1 if bits & 0b00001000 else 0
 
     @classmethod
-    def parse_rf_address(cls, address):
+    def parse_rf_address(cls, address) -> str:
         return "".join("{:02X}".format(x) for x in address)
 
-
     @classmethod
-    def resolve_boost_duration(cls, bits):
+    def resolve_boost_duration(cls, bits) -> int:
         bits = struct.unpack("B", bytearray(bits))
         return int((bits[0] & 0b11100000) >> 5)*5
     @classmethod
-    def resolve_boost_value(cls, bits):
+    def resolve_boost_value(cls, bits) -> int:
         bits = struct.unpack("B", bytearray(bits))
         return int((bits[0] & 0b00011111))*5
     @classmethod
-    def resolve_decalc_day(cls, bits):
+    def resolve_decalc_day(cls, bits) -> int:
         bits = struct.unpack("B", bytearray(bits))
         return int((bits[0] & 0b11100000) >> 5)
     @classmethod
-    def resolve_decalc_time(cls, bits):
+    def resolve_decalc_time(cls, bits) -> int:
         bits = struct.unpack("B", bytearray(bits))
         return int((bits[0] & 0b00011111))
 
-def get_programme(bits):
+def get_programme(bits) -> dict:
     n = 26
     programme = {}
     days = [bits[i : i + n] for i in range(0, len(bits), n)]
@@ -475,15 +474,15 @@ def get_programme(bits):
     return programme
 
 
-def n_from_day_of_week(day):
+def n_from_day_of_week(day) -> int:
     return DAYS.index(day)
 
 
-def day_of_week_from_n(day):
+def day_of_week_from_n(day) -> str:
     return DAYS[day]
 
 
-def temp_and_time(temp, time):
+def temp_and_time(temp, time) -> str:
     temp = float(temp)
     assert temp <= 32, "Temp must be 32 or lower"
     assert temp % 0.5 == 0, "Temp must be increments of 0.5"
@@ -495,6 +494,6 @@ def temp_and_time(temp, time):
     return to_hex(int(bits, 2))
 
 
-def to_hex(value):
+def to_hex(value) -> str:
     "Return value as hex word"
     return format(value, "02X")
