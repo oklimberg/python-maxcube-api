@@ -302,7 +302,7 @@ class MaxCube(MaxDevice):
     def set_temperature_mode(self, thermostat, temperature, mode) -> bool:
         if not thermostat.is_thermostat() and not thermostat.is_wallthermostat() and not thermostat.is_cube():
             logger.error("%s is no (wall-)thermostat or cube!", thermostat.rf_address)
-            return
+            return False
 
         if not thermostat.is_cube():
             if temperature is None:
@@ -341,7 +341,7 @@ class MaxCube(MaxDevice):
         else:
             if mode is None or temperature is None:
                 logger.error("Can't manage cube command without mode and temp")
-                return
+                return False
 
             rf_address = thermostat.rf_address
             room = to_hex(0)
@@ -367,7 +367,7 @@ class MaxCube(MaxDevice):
         # compare with current programme
         if thermostat.programme[day] == metadata:
             logger.debug("Skipping setting unchanged programme for " + day)
-            return
+            return False
 
         heat_time_tuples = [(x["temp"], x["until"]) for x in metadata]
         # pad heat_time_tuples so that there are always seven
