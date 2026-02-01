@@ -15,5 +15,5 @@ setup(
     license='MIT',
     packages=["maxcube"],
     test_suite="tests",
-    python_requires=">=3.7",
+    python_requires=">=3.10",
 )
