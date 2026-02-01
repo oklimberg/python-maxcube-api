@@ -13,10 +13,10 @@ QUIT_MSG = Message("q")
 L_MSG = Message("l")
 L_REPLY_CMD = L_MSG.reply_cmd()
 
-UPDATE_TIMEOUT = Timeout("update", 3.0)
-CONNECT_TIMEOUT = Timeout("connect", 3.0)
+UPDATE_TIMEOUT = Timeout("update", 2.0)
+CONNECT_TIMEOUT = Timeout("connect", 2.0)
 FLUSH_INPUT_TIMEOUT = Timeout("flush-input", 0)
-SEND_RADIO_MSG_TIMEOUT = Timeout("send-radio-msg", 30.0)
+SEND_RADIO_MSG_TIMEOUT = Timeout("send-radio-msg", 2.0)
 CMD_REPLY_TIMEOUT = Timeout("cmd-reply", 2.0)
 
 
