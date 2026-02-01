@@ -136,6 +136,10 @@ class MaxCube(MaxDevice):
         data = bytearray(base64.b64decode(params[1]))
 
         device = self.device_by_rf(device_rf_address)
+        if device is None:
+            logger.info(f"Device with RF address {device_rf_address} not found, ignoring message")
+            return
+
         if device and device.is_thermostat():
             device.comfort_temperature = data[18] / 2.0
             device.eco_temperature = data[19] / 2.0
