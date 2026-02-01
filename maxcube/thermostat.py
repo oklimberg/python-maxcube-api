@@ -39,7 +39,7 @@ class MaxThermostat(MaxDevice):
             f"valve={self.valve_position}",
         )
 
-    def get_programmed_temp_at(self, dt: datetime):
+    def get_programmed_temp_at(self, dt: datetime=datetime.now()):
         """Retrieve the programmed temperature at the given instant."""
         weekday = PROG_DAYS[dt.weekday()]
         time = f"{dt.hour:02}:{dt.minute:02}"

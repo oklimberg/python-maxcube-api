@@ -36,7 +36,7 @@ class MaxWallThermostat(MaxDevice):
             f"range=[{self.min_temperature},{self.max_temperature}]",
         )
 
-    def get_programmed_temp_at(self, dt: datetime):
+    def get_programmed_temp_at(self, dt: datetime=datetime.now()):
         """Retrieve the programmed temperature at the given instant."""
         weekday = PROG_DAYS[dt.weekday()]
         time = f"{dt.hour:02}:{dt.minute:02}"
