@@ -79,7 +79,7 @@ class Commander(object):
                     % (request, duty_cycle, status_code, free_slots)
                 )
                 return True
-            logger.debug(
+            logger.info(
                 "Radio message %s was not send [DutyCycle:%s, StatusCode:%s, FreeSlots:%s]"
                 % (request, duty_cycle, status_code, free_slots)
             )
