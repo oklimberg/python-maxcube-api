@@ -47,11 +47,11 @@ class Connection(object):
             self.__socket.settimeout(DEFAULT_TIMEOUT)
         return msg
 
-    def send(self, msg: Message):
+    def send(self, msg: Message) -> None:
         self.__socket.send(msg.encode())
         logger.debug("sent: %s" % msg)
 
-    def close(self):
+    def close(self) -> None:
         try:
             self.__socket.close()
             logger.debug("closed")
