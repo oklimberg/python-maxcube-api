@@ -50,10 +50,8 @@ class MaxCube(MaxDevice):
         port: int = DEFAULT_PORT,
         now: Callable[[], datetime] = datetime.now,
     ) -> None:
-        super(MaxCube, self).__init__()
+        super().__init__(name="Cube", type=MAX_CUBE)
         self.__commander = Commander(host, port)
-        self.name = "Cube"
-        self.type = MAX_CUBE
         self.firmware_version = None
         self.devices = []
         self.rooms = []
